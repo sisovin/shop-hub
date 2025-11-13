@@ -1,164 +1,195 @@
-import { useState, useMemo } from "react";
 import { Navbar } from "@/components/Navbar";
-import { CategoryList } from "@/components/CategoryList";
-import { FilterPanel } from "@/components/FilterPanel";
-import { ProductGrid, ViewMode } from "@/components/ProductGrid";
-import { CartModal } from "@/components/CartModal";
-import { SortDropdown, SortOption } from "@/components/SortDropdown";
-import { ViewToggle } from "@/components/ViewToggle";
-import { MobileFilterDrawer } from "@/components/MobileFilterDrawer";
+import { ProductCard } from "@/components/ProductCard";
+import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { products, categories } from "@/data/products";
-import { X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ShoppingBag, Star, Truck, Shield, Facebook, Twitter, Instagram, Mail } from "lucide-react";
 
 const Index = () => {
-  const [searchValue, setSearchValue] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 300]);
-  const [sortBy, setSortBy] = useState<SortOption>("featured");
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
-  const [showInStock, setShowInStock] = useState(false);
-  const [minRating, setMinRating] = useState(0);
+  // Get featured products (first 4)
+  const featuredProducts = products.slice(0, 4);
 
-  const maxPrice = Math.max(...products.map((p) => p.price));
+  // Get new products (next 4)
+  const newProducts = products.slice(4, 8);
 
-  const filteredAndSortedProducts = useMemo(() => {
-    let filtered = products.filter((product) => {
-      const matchesSearch = product.name
-        .toLowerCase()
-        .includes(searchValue.toLowerCase());
-      const matchesCategory =
-        selectedCategory === "All" || product.category === selectedCategory;
-      const matchesPrice =
-        product.price >= priceRange[0] && product.price <= priceRange[1];
-      const matchesStock = !showInStock || product.inStock;
-      const matchesRating = product.rating >= minRating;
-
-      return matchesSearch && matchesCategory && matchesPrice && matchesStock && matchesRating;
-    });
-
-    // Sort products
-    switch (sortBy) {
-      case "price-asc":
-        filtered.sort((a, b) => a.price - b.price);
-        break;
-      case "price-desc":
-        filtered.sort((a, b) => b.price - a.price);
-        break;
-      case "rating":
-        filtered.sort((a, b) => b.rating - a.rating);
-        break;
-      default:
-        break;
-    }
-
-    return filtered;
-  }, [searchValue, selectedCategory, priceRange, sortBy, showInStock, minRating]);
-
-  const activeFiltersCount = useMemo(() => {
-    let count = 0;
-    if (priceRange[0] !== 0 || priceRange[1] !== maxPrice) count++;
-    if (showInStock) count++;
-    if (minRating > 0) count++;
-    return count;
-  }, [priceRange, maxPrice, showInStock, minRating]);
-
-  const clearFilters = () => {
-    setPriceRange([0, maxPrice]);
-    setShowInStock(false);
-    setMinRating(0);
-  };
+  const features = [
+    {
+      icon: ShoppingBag,
+      title: "Wide Selection",
+      description: "Thousands of products across all categories",
+    },
+    {
+      icon: Star,
+      title: "Top Rated",
+      description: "Only the best products from trusted brands",
+    },
+    {
+      icon: Truck,
+      title: "Fast Shipping",
+      description: "Free delivery on orders over $50",
+    },
+    {
+      icon: Shield,
+      title: "Secure Payment",
+      description: "100% secure checkout process",
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar searchValue={searchValue} onSearchChange={setSearchValue} />
-      <CategoryList
-        categories={categories}
-        selectedCategory={selectedCategory}
-        onCategoryChange={setSelectedCategory}
-      />
+      <Navbar searchValue="" onSearchChange={() => {}} />
 
-      <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8">
-          {/* Filter Sidebar - Desktop */}
-          <aside className="hidden lg:block sticky top-20 h-fit">
-            <FilterPanel
-              priceRange={priceRange}
-              onPriceRangeChange={setPriceRange}
-              maxPrice={maxPrice}
-              showInStock={showInStock}
-              onShowInStockChange={setShowInStock}
-              minRating={minRating}
-              onMinRatingChange={setMinRating}
-            />
-          </aside>
-
-          {/* Products Grid */}
-          <main>
-            {/* Header with controls */}
-            <div className="mb-6 space-y-4">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h1 className="text-3xl font-bold text-foreground">
-                    {selectedCategory === "All" ? "All Products" : selectedCategory}
-                  </h1>
-                  <p className="text-muted-foreground mt-1">
-                    {filteredAndSortedProducts.length} products found
-                  </p>
-                </div>
-
-                {/* Desktop View Toggle */}
-                <div className="hidden md:block">
-                  <ViewToggle value={viewMode} onValueChange={setViewMode} />
-                </div>
-              </div>
-
-              {/* Controls Bar */}
-              <div className="flex flex-wrap items-center gap-3">
-                {/* Mobile Filter */}
-                <div className="lg:hidden">
-                  <MobileFilterDrawer
-                    priceRange={priceRange}
-                    onPriceRangeChange={setPriceRange}
-                    maxPrice={maxPrice}
-                    showInStock={showInStock}
-                    onShowInStockChange={setShowInStock}
-                    minRating={minRating}
-                    onMinRatingChange={setMinRating}
-                    activeFiltersCount={activeFiltersCount}
-                  />
-                </div>
-
-                {/* Sort Dropdown */}
-                <SortDropdown value={sortBy} onValueChange={setSortBy} />
-
-                {/* Mobile View Toggle */}
-                <div className="md:hidden">
-                  <ViewToggle value={viewMode} onValueChange={setViewMode} />
-                </div>
-
-                {/* Clear Filters */}
-                {activeFiltersCount > 0 && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={clearFilters}
-                    className="ml-auto"
-                  >
-                    <X className="h-4 w-4 mr-2" />
-                    Clear Filters
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {/* Products */}
-            <ProductGrid products={filteredAndSortedProducts} viewMode={viewMode} />
-          </main>
+      {/* Hero Section */}
+      <section className="bg-gradient-to-r from-primary/10 to-secondary/10 py-20">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-5xl font-bold text-foreground mb-6">
+            Welcome to ShopHub
+          </h1>
+          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+            Discover the latest trends in fashion, electronics, and lifestyle products.
+            Shop with confidence and style.
+          </p>
+          <div className="flex gap-4 justify-center">
+            <Button asChild size="lg" className="px-8">
+              <Link to="/shop">Shop Now</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg" className="px-8">
+              <Link to="/collections">View Collections</Link>
+            </Button>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <CartModal />
+      {/* Features Section */}
+      <section className="py-16 bg-secondary/20">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {features.map((feature, index) => (
+              <Card key={index} className="text-center border-0 shadow-md">
+                <CardContent className="pt-8 pb-6">
+                  <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-full mb-4">
+                    <feature.icon className="w-8 h-8 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">{feature.title}</h3>
+                  <p className="text-muted-foreground">{feature.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Products */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-foreground mb-4">Featured Products</h2>
+            <p className="text-xl text-muted-foreground">
+              Check out our most popular items
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+
+          <div className="text-center">
+            <Button asChild size="lg" className="px-8">
+              <Link to="/shop">View All Products</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Categories Section */}
+      <section className="py-16 bg-secondary/10">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-foreground mb-4">Shop by Category</h2>
+            <p className="text-xl text-muted-foreground">
+              Explore our curated collections
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            {categories.map((category) => {
+              const categoryProducts = products.filter(p => p.category === category);
+              const sampleProduct = categoryProducts[0];
+
+              return (
+                <Card key={category} className="group cursor-pointer hover:shadow-xl transition-all duration-300 border-0 shadow-lg h-full">
+                  <CardContent className="p-6 text-center h-full flex flex-col">
+                    <div className="flex-1 flex flex-col items-center justify-center">
+                      <div className="w-20 h-20 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                        <ShoppingBag className="w-10 h-10 text-primary" />
+                      </div>
+                      <h3 className="text-xl font-bold text-foreground mb-2">{category}</h3>
+                      <p className="text-muted-foreground text-sm mb-4">
+                        {categoryProducts.length} products available
+                      </p>
+                    </div>
+                    <Button asChild size="sm" className="w-full mt-auto">
+                      <Link to={`/shop?category=${encodeURIComponent(category)}`}>
+                        Explore {category}
+                      </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+
+          <div className="text-center">
+            <Button asChild size="lg" className="px-8">
+              <Link to="/collections">View All Collections</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* New Products Section */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-foreground mb-4">New Arrivals</h2>
+            <p className="text-xl text-muted-foreground">
+              Discover the latest additions to our collection
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            {newProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+
+          <div className="text-center">
+            <Button asChild size="lg" className="px-8">
+              <Link to="/shop">View All New Products</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="bg-primary text-primary-foreground py-16">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="text-4xl font-bold mb-4">Ready to Start Shopping?</h2>
+          <p className="text-xl mb-8 opacity-90">
+            Join thousands of satisfied customers and discover your next favorite item.
+          </p>
+          <Button asChild variant="secondary" size="lg" className="px-8">
+            <Link to="/shop">Browse Our Shop</Link>
+          </Button>
+        </div>
+      </section>
+
+      <Footer />
     </div>
   );
 };

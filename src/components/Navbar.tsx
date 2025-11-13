@@ -1,8 +1,17 @@
-import { Search, ShoppingCart, Menu, User } from "lucide-react";
+import { Search, ShoppingCart, Menu, User, LogIn, UserPlus, Package, Settings, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCartStore } from "@/store/cartStore";
 import { Badge } from "@/components/ui/badge";
+import { Link } from "react-router-dom";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface NavbarProps {
   onSearchChange: (value: string) => void;
@@ -19,18 +28,20 @@ export const Navbar = ({ onSearchChange, searchValue }: NavbarProps) => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex items-center gap-8">
-            <h1 className="text-2xl font-bold text-primary">StyleHub</h1>
+            <Link to="/" className="text-2xl font-bold text-primary hover:text-primary/80 transition-colors">
+              ShopHub
+            </Link>
             
             {/* Desktop Navigation */}
             <div className="hidden md:flex gap-6">
-              <Button variant="ghost" className="text-foreground hover:text-primary">
-                Shop
+              <Button variant="ghost" asChild className="text-foreground hover:text-primary">
+                <Link to="/shop">Shop</Link>
               </Button>
-              <Button variant="ghost" className="text-foreground hover:text-primary">
-                Collections
+              <Button variant="ghost" asChild className="text-foreground hover:text-primary">
+                <Link to="/collections">Collections</Link>
               </Button>
-              <Button variant="ghost" className="text-foreground hover:text-primary">
-                About
+              <Button variant="ghost" asChild className="text-foreground hover:text-primary">
+                <Link to="/about">About</Link>
               </Button>
             </div>
           </div>
@@ -51,9 +62,47 @@ export const Navbar = ({ onSearchChange, searchValue }: NavbarProps) => {
 
           {/* Actions */}
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="hidden md:flex">
-              <User className="h-5 w-5" />
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="hidden md:flex">
+                  <User className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/login" className="flex items-center">
+                    <LogIn className="mr-2 h-4 w-4" />
+                    Sign In
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/register" className="flex items-center">
+                    <UserPlus className="mr-2 h-4 w-4" />
+                    Create Account
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/profile" className="flex items-center">
+                    <Settings className="mr-2 h-4 w-4" />
+                    Profile Settings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/orders" className="flex items-center">
+                    <Package className="mr-2 h-4 w-4" />
+                    My Orders
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="flex items-center text-red-600">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Sign Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             
             <Button
               variant="ghost"
