@@ -1,10 +1,14 @@
 import { ProductCard, Product } from "./ProductCard";
+import { ProductListItem } from "./ProductListItem";
+
+export type ViewMode = "grid" | "list";
 
 interface ProductGridProps {
   products: Product[];
+  viewMode: ViewMode;
 }
 
-export const ProductGrid = ({ products }: ProductGridProps) => {
+export const ProductGrid = ({ products, viewMode }: ProductGridProps) => {
   if (products.length === 0) {
     return (
       <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
@@ -15,6 +19,16 @@ export const ProductGrid = ({ products }: ProductGridProps) => {
         <p className="text-muted-foreground">
           Try adjusting your filters or search terms
         </p>
+      </div>
+    );
+  }
+
+  if (viewMode === "list") {
+    return (
+      <div className="space-y-4">
+        {products.map((product) => (
+          <ProductListItem key={product.id} product={product} />
+        ))}
       </div>
     );
   }
